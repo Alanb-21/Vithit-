@@ -1,0 +1,179 @@
+"use client";
+
+import { useEffect } from "react";
+import { cn } from "@/lib/cn";
+import { STATUS_LABEL, type PlannerRow, type Scenario } from "@/lib/forecast";
+import { LAST_WEEK } from "@/lib/selectors";
+import type { Series } from "@/lib/mockData";
+import { ForecastGraph } from "./ForecastChart";
+import { fmt, fmt1, StatusPill } from "./ui";
+
+/** Why this SKU reads the way it does, in the planner's own terms. */
+function reasoning(row: PlannerRow): string[] {
+  const lines: string[] = [];
+  lines.push(
+    `Days of cover is ${fmt.format(row.stock)} units on hand divided by next week's projected run rate of ${fmt.format(
+      Math.round(row.demand3Weeks / 3),
+    )} units a week, giving ${Math.round(row.daysOfCover)} days — ${STATUS_LABEL[row.status].toLowerCase()}.`,
+  );
+  lines.push(
+    row.recommendedProduction > 0
+      ? `Recommended production covers three weeks of demand (${fmt.format(
+          row.demand3Weeks,
+        )}) plus a week of safety stock, less the ${fmt.format(row.stock)} already held.`
+      : `No production needed: stock on hand already covers three weeks of demand (${fmt.format(
+          row.demand3Weeks,
+        )}) plus safety stock.`,
+  );
+  lines.push(
+    `Rate of sale is ${fmt1.format(row.rateOfSale)} units per store per week across ${fmt.format(
+      row.stockists,
+    )} stockists, ${row.rateOfSaleTrend >= 0 ? "up" : "down"} ${Math.abs(row.rateOfSaleTrend).toFixed(
+      1,
+    )}% over four weeks.`,
+  );
+  lines.push(
+    `The trend fit scores ${row.accuracy.toFixed(
+      1,
+    )}% accuracy against this window's recorded weeks (100 − MAPE).`,
+  );
+  return lines;
+}
+
+export function SkuDrawer({
+  row,
+  series,
+  units,
+  startWeek,
+  scenario,
+  onClose,
+}: {
+  row: PlannerRow;
+  series: Series[];
+  units: number[];
+  startWeek: number;
+  scenario: Scenario;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const own = series.filter((s) => s.sku === row.sku);
+  const byChannel = [
+    ...own.reduce((map, s) => {
+      map.set(s.channel, (map.get(s.channel) ?? 0) + s.units[LAST_WEEK]);
+      return map;
+    }, new Map<string, number>()),
+  ]
+    .map(([channel, units]) => ({ channel, units }))
+    .sort((a, b) => b.units - a.units);
+
+  const channelTotal = byChannel.reduce((sum, c) => sum + c.units, 0);
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        aria-label="Close details"
+        onClick={onClose}
+        className="absolute inset-0 bg-ink/20"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${row.name} details`}
+        className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-border bg-surface"
+      >
+        <header className="sticky top-0 flex items-start justify-between gap-3 border-b border-border bg-surface p-4 sm:p-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-bold tracking-tight text-ink">{row.name}</h2>
+              <StatusPill status={row.status} />
+            </div>
+            <p className="mt-0.5 text-xs text-muted">{row.format}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-bg hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <div className="space-y-6 p-4 sm:p-5">
+          <dl className="grid grid-cols-2 gap-3">
+            {[
+              { label: "Stock on hand", value: fmt.format(row.stock) },
+              {
+                label: "Days of cover",
+                value: Number.isFinite(row.daysOfCover) ? String(Math.round(row.daysOfCover)) : "—",
+              },
+              { label: "Demand, next 3 wks", value: fmt.format(row.demand3Weeks) },
+              {
+                label: "Recommended production",
+                value: row.recommendedProduction > 0 ? fmt.format(row.recommendedProduction) : "—",
+              },
+            ].map((field) => (
+              <div key={field.label} className="rounded-lg border border-border p-3">
+                <dt className="text-[11px] text-muted">{field.label}</dt>
+                <dd className="tnum mt-1 text-lg font-bold text-ink">{field.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section>
+            <h3 className="text-xs font-semibold text-ink">Forecast</h3>
+            <div className="mt-2 h-48">
+              <ForecastGraph units={units} startWeek={startWeek} scenario={scenario} compact />
+            </div>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold text-ink">Channel split</h3>
+            <ul className="mt-2 space-y-2.5">
+              {byChannel.map(({ channel, units: value }) => (
+                <li key={channel}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs text-ink">{channel}</span>
+                    <span className="tnum text-xs font-semibold text-ink">
+                      {fmt.format(value)}
+                      <span className="ml-1.5 font-normal text-muted">
+                        {fmt1.format(channelTotal === 0 ? 0 : (value / channelTotal) * 100)}%
+                      </span>
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-bg">
+                    <div
+                      className={cn("h-full rounded-full bg-accent")}
+                      style={{ width: `${channelTotal === 0 ? 0 : (value / channelTotal) * 100}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="text-xs font-semibold text-ink">Reasoning</h3>
+            <ul className="mt-2 space-y-2">
+              {reasoning(row).map((line) => (
+                <li key={line} className="text-xs leading-relaxed text-muted">
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </div>
+  );
+}
