@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { flavourColor, productImage } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type PlannerStatus } from "@/lib/forecast";
 
@@ -76,6 +78,51 @@ export function StatusPill({ status }: { status: PlannerStatus }) {
       )}
     >
       {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+/** SKU identity colour as a small dot. */
+export function FlavourDot({ sku, className }: { sku: string; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", className)}
+      style={{ background: flavourColor(sku) }}
+    />
+  );
+}
+
+/**
+ * Real pack-shot on a soft tile, or the flavour dot where no photo exists.
+ * `next/image` keeps the harvested JPGs optimised without extra config.
+ */
+export function ProductThumb({
+  sku,
+  name,
+  size = 40,
+}: {
+  sku: string;
+  name: string;
+  size?: number;
+}) {
+  const src = productImage(sku);
+  return (
+    <span
+      className="grid shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-white"
+      style={{ width: size, height: size }}
+    >
+      {src ? (
+        <Image
+          src={src}
+          alt={name}
+          width={size}
+          height={size}
+          className="h-full w-full object-contain p-1"
+        />
+      ) : (
+        <FlavourDot sku={sku} className="h-3 w-3" />
+      )}
     </span>
   );
 }

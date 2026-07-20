@@ -2,7 +2,7 @@
 
 import { STATUS_LABEL, type PlannerRow } from "@/lib/forecast";
 import { downloadCsv, plannerToCsv } from "@/lib/csv";
-import { Button, Card, EmptyState, fmt, SectionTitle, Skeleton, StatusPill } from "./ui";
+import { Button, Card, EmptyState, fmt, ProductThumb, SectionTitle, Skeleton, StatusPill } from "./ui";
 
 const cover = (row: PlannerRow): string =>
   Number.isFinite(row.daysOfCover) ? String(Math.round(row.daysOfCover)) : "—";
@@ -37,9 +37,12 @@ function MobileRow({ row, onOpen }: { row: PlannerRow; onOpen: () => void }) {
         className="w-full rounded-lg border border-border p-3 text-left transition-colors hover:border-accent"
       >
         <span className="flex items-start justify-between gap-3">
-          <span>
-            <span className="block text-sm font-semibold text-ink">{row.name}</span>
-            <span className="block text-xs text-muted">{row.format}</span>
+          <span className="flex items-center gap-3">
+            <ProductThumb sku={row.sku} name={row.name} />
+            <span>
+              <span className="block text-sm font-semibold text-ink">{row.name}</span>
+              <span className="block text-xs text-muted">{row.format}</span>
+            </span>
           </span>
           <StatusPill status={row.status} />
         </span>
@@ -132,10 +135,13 @@ export function Planner({
                         e.stopPropagation();
                         onOpenSku(row.sku);
                       }}
-                      className="text-left"
+                      className="flex items-center gap-3 text-left"
                     >
-                      <span className="block text-sm font-semibold text-ink">{row.name}</span>
-                      <span className="block text-xs text-muted">{row.format}</span>
+                      <ProductThumb sku={row.sku} name={row.name} />
+                      <span>
+                        <span className="block text-sm font-semibold text-ink">{row.name}</span>
+                        <span className="block text-xs text-muted">{row.format}</span>
+                      </span>
                     </button>
                   </td>
                   <td className={`${CELL} text-right`}>{fmt.format(row.stock)}</td>

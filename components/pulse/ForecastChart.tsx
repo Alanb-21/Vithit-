@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import { forecast, type Scenario } from "@/lib/forecast";
 import { ALL_WEEKS, CHANNELS, SKUS, weekLabel } from "@/lib/mockData";
 import { COLORS } from "@/lib/theme";
-import { Card, EmptyState, fmt, SectionTitle, Skeleton } from "./ui";
+import { Card, EmptyState, FlavourDot, fmt, SectionTitle, Skeleton } from "./ui";
 
 /** "42K" — the drawer's axis is too narrow for a full thousands-separated figure. */
 const fmtCompact = new Intl.NumberFormat("en-IE", { notation: "compact", maximumFractionDigits: 0 });
@@ -211,8 +211,9 @@ export function ForecastChart({
         title="Demand forecast"
         hint={`${periodWeeks} weeks recorded, ${projectedWeeks} weeks projected`}
       >
-        <label className="w-full sm:w-auto">
+        <label className="flex w-full items-center gap-2 sm:w-auto">
           <span className="sr-only">Select SKU</span>
+          <FlavourDot sku={sku} />
           <select
             value={sku}
             onChange={(e) => onSkuChange(e.target.value)}

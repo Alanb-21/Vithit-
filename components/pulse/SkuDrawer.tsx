@@ -5,8 +5,9 @@ import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type PlannerRow, type Scenario } from "@/lib/forecast";
 import { LAST_WEEK } from "@/lib/selectors";
 import type { Series } from "@/lib/mockData";
+import { flavourColor } from "@/lib/brand";
 import { ForecastGraph } from "./ForecastChart";
-import { fmt, fmt1, StatusPill } from "./ui";
+import { fmt, fmt1, ProductThumb, StatusPill } from "./ui";
 
 /** Why this SKU reads the way it does, in the planner's own terms. */
 function reasoning(row: PlannerRow): string[] {
@@ -89,13 +90,19 @@ export function SkuDrawer({
         aria-label={`${row.name} details`}
         className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-border bg-surface"
       >
-        <header className="sticky top-0 flex items-start justify-between gap-3 border-b border-border bg-surface p-4 sm:p-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold tracking-tight text-ink">{row.name}</h2>
-              <StatusPill status={row.status} />
+        <header
+          className="sticky top-0 flex items-start justify-between gap-3 border-b border-border bg-surface p-4 sm:p-5"
+          style={{ boxShadow: `inset 4px 0 0 ${flavourColor(row.sku)}` }}
+        >
+          <div className="flex items-center gap-3">
+            <ProductThumb sku={row.sku} name={row.name} size={52} />
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold tracking-tight text-ink">{row.name}</h2>
+                <StatusPill status={row.status} />
+              </div>
+              <p className="mt-0.5 text-xs text-muted">{row.format}</p>
             </div>
-            <p className="mt-0.5 text-xs text-muted">{row.format}</p>
           </div>
           <button
             type="button"

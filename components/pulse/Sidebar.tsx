@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { NAV, Wordmark, type NavId, type View } from "./nav";
+import { BrandMark, NAV, Wordmark, type NavId, type View } from "./nav";
 
 /**
  * Full rail at lg and up, icon rail between md and lg, bottom tab bar below md.
@@ -19,11 +19,9 @@ export function Sidebar({
       aria-label="Sections"
       className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col border-r border-border bg-surface md:flex lg:w-60"
     >
-      <div className="flex h-16 items-center border-b border-border px-3 lg:px-5">
+      <div className="flex h-16 items-center justify-center border-b border-border px-3 lg:justify-start lg:px-5">
         <span className="lg:hidden">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-sm font-black text-white">
-            V
-          </span>
+          <BrandMark size={32} />
         </span>
         <span className="hidden lg:block">
           <Wordmark />

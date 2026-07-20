@@ -1,6 +1,9 @@
 // Nav model plus hand-rolled icons — the icon set stays inline so the build
 // keeps to the dependencies the brief allows.
 
+import Image from "next/image";
+import { VITHIT_LOGO } from "@/lib/brand";
+
 export type View = "overview" | "forecast" | "planner" | "distribution";
 export type NavId = View | "ask";
 
@@ -74,11 +77,24 @@ export const NAV: { id: NavId; label: string; icon: React.ReactNode }[] = [
   },
 ];
 
+// Real VITHIT roundel + the product name. The logo is full-colour on white,
+// so it sits in its own chip rather than on the page surface.
+export const BrandMark = ({ size = 28 }: { size?: number }) => (
+  <Image
+    src={VITHIT_LOGO}
+    alt="VITHIT"
+    width={size}
+    height={size}
+    className="shrink-0 rounded-full"
+    priority
+  />
+);
+
 export const Wordmark = () => (
   <span className="flex items-center gap-2">
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent text-[13px] font-black text-white">
-      V
+    <BrandMark />
+    <span className="text-sm font-bold tracking-tight text-ink">
+      Pulse<span className="ml-1 font-medium text-muted">· VITHIT</span>
     </span>
-    <span className="text-sm font-bold tracking-tight text-ink">VITHIT Pulse</span>
   </span>
 );

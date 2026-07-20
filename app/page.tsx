@@ -23,6 +23,7 @@ import { ForecastChart, ForecastSkeleton } from "@/components/pulse/ForecastChar
 import { KpiStrip, KpiStripSkeleton } from "@/components/pulse/KpiStrip";
 import { Planner, PlannerSkeleton } from "@/components/pulse/Planner";
 import { ScenarioPanel } from "@/components/pulse/Scenario";
+import { DistributionSummary, PlannerSummary } from "@/components/pulse/ViewSummaries";
 import { SkuDrawer } from "@/components/pulse/SkuDrawer";
 import { BottomTabs, Sidebar } from "@/components/pulse/Sidebar";
 import { Topbar } from "@/components/pulse/Topbar";
@@ -112,7 +113,12 @@ export default function Page() {
 
   const scopeLabel = `${filters.market}-${filters.period}w`;
 
-  const showKpis = true;
+  // Each view leads with a different hero row so they don't all repeat the
+  // four-KPI strip: Overview/Forecast keep it, Planner and Distribution get
+  // their own headline tiles.
+  const showKpis = view === "overview" || view === "forecast";
+  const showPlannerSummary = view === "planner";
+  const showDistributionSummary = view === "distribution";
   const showScenario = view !== "distribution";
   const showAlerts = view === "overview";
   const showForecast = view === "overview" || view === "forecast";
@@ -163,6 +169,16 @@ export default function Page() {
           <ErrorBoundary>
             <div className="space-y-4">
               {showKpis ? ready ? <KpiStrip kpis={kpis} period={filters.period} /> : <KpiStripSkeleton /> : null}
+
+              {showPlannerSummary && ready ? <PlannerSummary rows={rows} /> : null}
+
+              {showDistributionSummary && ready ? (
+                <DistributionSummary
+                  markets={markets}
+                  channels={channelStats}
+                  scopedMarket={filters.market}
+                />
+              ) : null}
 
               {showScenario && ready ? (
                 <ScenarioPanel

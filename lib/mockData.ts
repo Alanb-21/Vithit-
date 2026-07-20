@@ -75,6 +75,25 @@ export const SEASONAL_INDEX: number[] = [
   0.7, 0.76, 0.86, 0.97, 1.12, 1.31, 1.35, 1.3, 1.08, 0.94, 0.82, 0.72,
 ];
 
+/**
+ * A one-week event on the latest recorded week, per market, so the week-on-week
+ * KPI deltas tell a real and varied story instead of all hovering near zero.
+ * units and listings differ on purpose: a distribution push lifts listings
+ * faster than volume converts, which reads as rate-of-sale dilution. Switching
+ * the market filter now visibly changes every headline.
+ */
+const RECENT_EVENT: Record<string, { units: number; listings: number }> = {
+  Ireland: { units: 1.025, listings: 1.09 }, // new doors outrun sell-in, ROS dilutes
+  UK: { units: 0.949, listings: 1.004 }, // cooling after a strong spring
+  Belgium: { units: 1.021, listings: 1.0 },
+  UAE: { units: 1.112, listings: 1.038 }, // surging on a new distributor
+  Australia: { units: 0.968, listings: 0.992 },
+  Spain: { units: 0.902, listings: 0.968 }, // losing shelf to a competitor
+  Portugal: { units: 1.03, listings: 1.0 },
+  Nordics: { units: 1.061, listings: 1.021 },
+  USA: { units: 1.134, listings: 1.052 }, // launch week in a new chain
+};
+
 /** Deseasonalised units/week for the whole market, all SKUs, all channels. */
 const MARKET_BASE: Record<string, number> = {
   Ireland: 148_000,
@@ -304,8 +323,15 @@ function buildSeries(): Series[] {
           const jitter = 1 + (rand() * 2 - 1) * 0.004;
           stockistsWeekly.push(Math.max(1, Math.round(level * jitter)));
         }
-        // Pin the latest week exactly so the headline listings figure is clean.
-        stockistsWeekly[HISTORY_WEEKS - 1] = listedNow;
+        const last = HISTORY_WEEKS - 1;
+        // Stock on hand is planned off the natural run rate, before the event,
+        // so the planner's status spread stays as designed.
+        const stock = Math.round(units[last] * SKU_COVER_WEEKS[sku.id]);
+
+        // Apply the market's one-week event to the latest recorded week only.
+        const event = RECENT_EVENT[market];
+        units[last] = Math.round(units[last] * event.units);
+        stockistsWeekly[last] = Math.max(1, Math.round(listedNow * event.listings));
 
         out.push({
           sku: sku.id,
@@ -313,7 +339,7 @@ function buildSeries(): Series[] {
           market,
           units,
           stockistsWeekly,
-          stock: Math.round(units[HISTORY_WEEKS - 1] * SKU_COVER_WEEKS[sku.id]),
+          stock,
         });
       }
     }
