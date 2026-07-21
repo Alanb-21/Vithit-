@@ -41,7 +41,7 @@ export function AlertsFeed({
       {alerts.length === 0 ? (
         <EmptyState
           title="Nothing needs attention"
-          hint="No stockout risk, overstock, rate-of-sale decline or accuracy dip in the current selection."
+          hint="No stockout risk, overstock, near best-before, rate-of-sale decline or accuracy dip in the current selection."
         />
       ) : (
         <ul className="space-y-1">

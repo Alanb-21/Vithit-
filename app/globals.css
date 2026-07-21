@@ -1,29 +1,74 @@
 @import "tailwindcss";
 
-/* Mirrors lib/theme.ts — change both together. */
+/* ============================================================
+   VITHIT Pulse palette. Ported from the sister demo
+   (mtmn-digital/vithit-distribution): dark-premium command console
+   with one rationed VITHIT magenta accent. Dark is the default;
+   light is a full toggle that keeps the same magenta accent.
+   Mirrors lib/theme.ts (Recharts) - change both together.
+   ============================================================ */
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #f7faf8;
+  /* Dark default. Deep near-black surfaces, faint berry warmth. */
+  --color-bg: #0b0a10;
+  --color-surface: #131019;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-ink: #f4f1f9;
+  --color-muted: #9c94ab;
+
+  /* The one accent, glows on dark. */
+  --color-accent: #ff3d80;
+  --color-accent-soft: rgba(255, 61, 128, 0.16);
+  --color-forecast: #3fc9bd;
+
+  /* Status, brightened for dark. */
+  --color-ok: #4fce6f;
+  --color-amber: #e0a340;
+  --color-red: #ff6a5e;
+  --color-blue: #5aa2e6;
+}
+
+/* Light toggle: warm eggshell surfaces, same magenta accent. */
+:root[data-theme="light"] {
+  --color-bg: #f6f4f8;
   --color-surface: #ffffff;
-  --color-border: #e4ebe6;
-  --color-ink: #12241b;
-  --color-muted: #5c6b60;
+  --color-border: #e7e2ec;
+  --color-ink: #1a1420;
+  --color-muted: #6d6478;
 
-  --color-accent: #3cc078;
-  --color-accent-soft: #eaf8f0;
-  --color-forecast: #2bb0a6;
+  --color-accent: #e5195f;
+  --color-accent-soft: rgba(229, 25, 95, 0.1);
+  --color-forecast: #14a99d;
 
-  --color-ok: #3cc078;
-  --color-amber: #e6a312;
+  --color-ok: #2fa84f;
+  --color-amber: #c9871a;
   --color-red: #e0483d;
   --color-blue: #3b82c4;
 }
 
+:root {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 body {
-  background: var(--color-bg);
+  /* Ambient magenta glow behind the console, fixed so it never scrolls away. */
+  background:
+    radial-gradient(1100px 460px at 50% -8%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(1100px 460px at 50% -8%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
 }
 
 /* Every figure on the page aligns column-wise. */
@@ -48,7 +93,7 @@ body {
   background: linear-gradient(
     90deg,
     var(--color-border) 25%,
-    #f0f5f2 37%,
+    color-mix(in srgb, var(--color-muted) 22%, transparent) 37%,
     var(--color-border) 63%
   );
   background-size: 200% 100%;

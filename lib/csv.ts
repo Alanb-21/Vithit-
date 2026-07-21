@@ -1,4 +1,5 @@
 import type { PlannerRow } from "./forecast";
+import { weekLabel } from "./mockData";
 
 /** Quote anything that could break a cell; double up embedded quotes. */
 function cell(value: string | number): string {
@@ -16,6 +17,7 @@ const HEADERS = [
   "Status",
   "Rate of sale",
   "Active stockists",
+  "Earliest best-before",
 ];
 
 export function plannerToCsv(rows: PlannerRow[], statusLabel: (row: PlannerRow) => string): string {
@@ -32,6 +34,7 @@ export function plannerToCsv(rows: PlannerRow[], statusLabel: (row: PlannerRow) 
         statusLabel(row),
         row.rateOfSale.toFixed(2),
         row.stockists,
+        weekLabel(row.bestBefore),
       ]
         .map(cell)
         .join(","),

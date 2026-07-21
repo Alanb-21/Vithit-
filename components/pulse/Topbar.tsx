@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { CHANNELS, MARKETS } from "@/lib/mockData";
 import { ALL_MARKETS, PERIODS, type Filters, type Period } from "@/lib/selectors";
 import { Wordmark } from "./nav";
+import { ThemeToggle } from "./ThemeToggle";
 
 const FIELD =
   "min-h-11 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-ink transition-colors hover:border-accent";
@@ -72,7 +73,11 @@ export function Topbar({
           />
         </label>
 
-        <details className="relative ml-auto md:ml-0">
+        <span className="ml-auto md:ml-0">
+          <ThemeToggle />
+        </span>
+
+        <details className="relative">
           <summary
             className={cn(
               FIELD,

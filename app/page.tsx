@@ -17,6 +17,8 @@ import {
 } from "@/lib/selectors";
 import { AlertsFeed, AlertsSkeleton } from "@/components/pulse/Alerts";
 import { ChatFab, ChatPanel } from "@/components/pulse/ChatPanel";
+import { CommandPalette } from "@/components/pulse/CommandPalette";
+import { DepotBreakdown } from "@/components/pulse/DepotBreakdown";
 import { Distribution, DistributionSkeleton } from "@/components/pulse/Distribution";
 import { ErrorBoundary } from "@/components/pulse/ErrorBoundary";
 import { ForecastChart, ForecastSkeleton } from "@/components/pulse/ForecastChart";
@@ -24,6 +26,7 @@ import { KpiStrip, KpiStripSkeleton } from "@/components/pulse/KpiStrip";
 import { Planner, PlannerSkeleton } from "@/components/pulse/Planner";
 import { ScenarioPanel } from "@/components/pulse/Scenario";
 import { DistributionSummary, PlannerSummary } from "@/components/pulse/ViewSummaries";
+import { Toaster } from "@/components/pulse/motion";
 import { SkuDrawer } from "@/components/pulse/SkuDrawer";
 import { BottomTabs, Sidebar } from "@/components/pulse/Sidebar";
 import { Topbar } from "@/components/pulse/Topbar";
@@ -130,6 +133,8 @@ export default function Page() {
       <Sidebar view={view} onSelect={onNav} />
       <BottomTabs view={view} onSelect={onNav} />
       <ChatFab onClick={() => setChatOpen(true)} />
+      <Toaster />
+      <CommandPalette onSelectView={setView} onOpenSku={openSku} />
 
       <ChatPanel
         open={chatOpen}
@@ -236,6 +241,8 @@ export default function Page() {
                   <DistributionSkeleton />
                 )
               ) : null}
+
+              {view === "distribution" && ready ? <DepotBreakdown /> : null}
             </div>
           </ErrorBoundary>
 

@@ -351,3 +351,39 @@ export const SERIES: Series[] = buildSeries();
 
 export const skuName = (id: string): string =>
   SKUS.find((s) => s.id === id)?.name ?? id;
+
+// --- Shelf life / best-before (FEFO) ---------------------------------------
+// Earliest on-hand batch best-before, in weeks from the anchor "today". Slow,
+// overstocked SKUs carry older stock so they age out first, which is the whole
+// point of surfacing this next to days-of-cover: cover says "won't run out",
+// best-before says "but rotate it before it dates". Deterministic, no clock.
+
+/** Under this many days to best-before, the earliest batch is worth flagging. */
+export const EXPIRY_SOON_DAYS = 42;
+
+const SKU_BBE_WEEKS: Record<string, number> = {
+  "grapefruit-lime": 2, // 9.5w cover, oldest stock, ages out first
+  kids: 3, // 9w cover
+  "lean-green": 5, // 5w cover
+  detox: 7,
+  "mango-pineapple": 9,
+  revive: 11,
+  hydrater: 14,
+  perform: 20,
+  boost: 26,
+  "rasp-watermelon": 30,
+};
+
+const DAY_MS = 86_400_000;
+const anchorMs = new Date(`${ANCHOR_WEEK}T00:00:00Z`).getTime();
+
+/** ISO date of the earliest on-hand batch best-before for a SKU. */
+export function bestBeforeFor(sku: string): string {
+  const weeks = SKU_BBE_WEEKS[sku] ?? 20;
+  return new Date(anchorMs + weeks * 7 * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Days from the anchor "today" to that best-before. */
+export function daysToBestBefore(sku: string): number {
+  return Math.round((new Date(`${bestBeforeFor(sku)}T00:00:00Z`).getTime() - anchorMs) / DAY_MS);
+}

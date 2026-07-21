@@ -2,8 +2,9 @@
 // off the planner rows, so the feed moves when the data or scenario moves.
 
 import type { PlannerRow } from "./forecast";
+import { EXPIRY_SOON_DAYS, weekLabel } from "./mockData";
 
-export type AlertKind = "stockout" | "overstock" | "velocity" | "accuracy";
+export type AlertKind = "stockout" | "overstock" | "velocity" | "accuracy" | "expiry";
 export type AlertLevel = "red" | "amber" | "blue";
 
 export interface Alert {
@@ -62,6 +63,19 @@ export function buildAlerts(rows: PlannerRow[]): Alert[] {
         detail: `Down ${Math.abs(row.rateOfSaleTrend).toFixed(1)}% per store over four weeks across ${round(
           row.stockists,
         )} stockists. Volume can still grow while each door sells less.`,
+      });
+    }
+
+    if (row.daysToBestBefore <= EXPIRY_SOON_DAYS) {
+      alerts.push({
+        id: `expiry-${row.sku}`,
+        kind: "expiry",
+        level: row.daysToBestBefore <= 14 ? "red" : "amber",
+        sku: row.sku,
+        title: `${row.name} nearing best-before`,
+        detail: `Earliest on-hand batch is best before ${weekLabel(row.bestBefore)}, ${row.daysToBestBefore} days out, against ${Math.round(
+          row.daysOfCover,
+        )} days of cover. Rotate or discount it before it dates.`,
       });
     }
 

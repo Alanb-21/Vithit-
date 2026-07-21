@@ -11,7 +11,15 @@ import {
   type PlannerRow,
   type Scenario,
 } from "./forecast";
-import { HISTORY_WEEKS, seasonalIndexAt, SERIES, SKUS, type Series } from "./mockData";
+import {
+  bestBeforeFor,
+  daysToBestBefore,
+  HISTORY_WEEKS,
+  seasonalIndexAt,
+  SERIES,
+  SKUS,
+  type Series,
+} from "./mockData";
 
 export const ALL_MARKETS = "All markets";
 
@@ -103,6 +111,8 @@ export function buildPlannerRows(
       rateOfSaleTrend: earlier === 0 ? 0 : ((recent - earlier) / earlier) * 100,
       accuracy,
       stockists: stockists[LAST_WEEK],
+      bestBefore: bestBeforeFor(sku.id),
+      daysToBestBefore: daysToBestBefore(sku.id),
     });
   }
   return sortByUrgency(rows);

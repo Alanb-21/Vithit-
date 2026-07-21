@@ -75,7 +75,7 @@ export function ChatPanel({
         type="button"
         aria-label="Close assistant"
         onClick={onClose}
-        className="fixed inset-0 z-40 bg-ink/20 lg:hidden"
+        className="fixed inset-0 z-40 bg-black/50 lg:hidden"
       />
       <aside
         role="dialog"

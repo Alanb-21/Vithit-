@@ -4,9 +4,10 @@ import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type PlannerRow, type Scenario } from "@/lib/forecast";
 import { LAST_WEEK } from "@/lib/selectors";
-import type { Series } from "@/lib/mockData";
+import { weekLabel, type Series } from "@/lib/mockData";
 import { flavourColor } from "@/lib/brand";
 import { ForecastGraph } from "./ForecastChart";
+import { ExpiryFlag } from "./ExpiryFlag";
 import { fmt, fmt1, ProductThumb, StatusPill } from "./ui";
 
 /** Why this SKU reads the way it does, in the planner's own terms. */
@@ -82,7 +83,7 @@ export function SkuDrawer({
         type="button"
         aria-label="Close details"
         onClick={onClose}
-        className="absolute inset-0 bg-ink/20"
+        className="absolute inset-0 bg-black/50"
       />
       <aside
         role="dialog"
@@ -97,9 +98,10 @@ export function SkuDrawer({
           <div className="flex items-center gap-3">
             <ProductThumb sku={row.sku} name={row.name} size={52} />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold tracking-tight text-ink">{row.name}</h2>
                 <StatusPill status={row.status} />
+                <ExpiryFlag bestBefore={row.bestBefore} days={row.daysToBestBefore} />
               </div>
               <p className="mt-0.5 text-xs text-muted">{row.format}</p>
             </div>
@@ -128,6 +130,10 @@ export function SkuDrawer({
               {
                 label: "Recommended production",
                 value: row.recommendedProduction > 0 ? fmt.format(row.recommendedProduction) : "—",
+              },
+              {
+                label: "Earliest best-before",
+                value: `${weekLabel(row.bestBefore)} · ${row.daysToBestBefore}d`,
               },
             ].map((field) => (
               <div key={field.label} className="rounded-lg border border-border p-3">

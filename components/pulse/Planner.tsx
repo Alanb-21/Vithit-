@@ -3,6 +3,9 @@
 import { STATUS_LABEL, type PlannerRow } from "@/lib/forecast";
 import { downloadCsv, plannerToCsv } from "@/lib/csv";
 import { Button, Card, EmptyState, fmt, ProductThumb, SectionTitle, Skeleton, StatusPill } from "./ui";
+import { CoverChart } from "./CoverChart";
+import { ExpiryFlag } from "./ExpiryFlag";
+import { toast } from "./motion";
 
 const cover = (row: PlannerRow): string =>
   Number.isFinite(row.daysOfCover) ? String(Math.round(row.daysOfCover)) : "—";
@@ -44,7 +47,10 @@ function MobileRow({ row, onOpen }: { row: PlannerRow; onOpen: () => void }) {
               <span className="block text-xs text-muted">{row.format}</span>
             </span>
           </span>
-          <StatusPill status={row.status} />
+          <span className="flex flex-col items-end gap-1">
+            <StatusPill status={row.status} />
+            <ExpiryFlag bestBefore={row.bestBefore} days={row.daysToBestBefore} />
+          </span>
         </span>
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
           {fields.map((field) => (
@@ -73,11 +79,13 @@ export function Planner({
   scopeLabel: string;
   search: string;
 }) {
-  const exportCsv = () =>
+  const exportCsv = () => {
     downloadCsv(
       `vithit-pulse-planner-${scopeLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`,
       plannerToCsv(rows, (row) => STATUS_LABEL[row.status]),
     );
+    toast(`Exported ${rows.length} SKU${rows.length === 1 ? "" : "s"} to CSV`);
+  };
 
   return (
     <Card>
@@ -104,6 +112,11 @@ export function Planner({
         />
       ) : (
         <>
+          <div className="mb-5 rounded-lg border border-border p-4">
+            <p className="mb-3 text-xs font-medium text-muted">Weeks of cover by SKU</p>
+            <CoverChart rows={rows} />
+          </div>
+
           <ul className="space-y-2 md:hidden">
             {rows.map((row) => (
               <MobileRow key={row.sku} row={row} onOpen={() => onOpenSku(row.sku)} />
@@ -140,7 +153,10 @@ export function Planner({
                       <ProductThumb sku={row.sku} name={row.name} />
                       <span>
                         <span className="block text-sm font-semibold text-ink">{row.name}</span>
-                        <span className="block text-xs text-muted">{row.format}</span>
+                        <span className="mt-0.5 flex items-center gap-2">
+                          <span className="text-xs text-muted">{row.format}</span>
+                          <ExpiryFlag bestBefore={row.bestBefore} days={row.daysToBestBefore} />
+                        </span>
                       </span>
                     </button>
                   </td>

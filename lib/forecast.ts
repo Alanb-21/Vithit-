@@ -166,6 +166,10 @@ export interface PlannerRow {
   rateOfSaleTrend: number;
   accuracy: number;
   stockists: number;
+  /** ISO best-before of the earliest on-hand batch (FEFO). */
+  bestBefore: string;
+  /** Days from "today" to that best-before. */
+  daysToBestBefore: number;
 }
 
 export const STATUS_LABEL: Record<PlannerStatus, string> = {
