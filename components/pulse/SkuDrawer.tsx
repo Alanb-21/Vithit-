@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
-import { cn } from "@/lib/cn";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { STATUS_LABEL, type PlannerRow, type Scenario } from "@/lib/forecast";
 import { LAST_WEEK } from "@/lib/selectors";
 import { weekLabel, type Series } from "@/lib/mockData";
 import { flavourColor } from "@/lib/brand";
+import { COLORS } from "@/lib/theme";
 import { ForecastGraph } from "./ForecastChart";
 import { ExpiryFlag } from "./ExpiryFlag";
 import { fmt, fmt1, ProductThumb, StatusPill } from "./ui";
+
+// Channel-split palette. A donut here instead of another horizontal bar list:
+// the Distribution view already owns the bar treatment, so the drawer reads
+// differently even though it shows the same kind of split.
+const CHANNEL_COLORS = [COLORS.accent, COLORS.forecast, COLORS.blue, COLORS.amber, COLORS.muted];
 
 /** Why this SKU reads the way it does, in the planner's own terms. */
 function reasoning(row: PlannerRow): string[] {
@@ -152,27 +158,44 @@ export function SkuDrawer({
 
           <section>
             <h3 className="text-xs font-semibold text-ink">Channel split</h3>
-            <ul className="mt-2 space-y-2.5">
-              {byChannel.map(({ channel, units: value }) => (
-                <li key={channel}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-ink">{channel}</span>
-                    <span className="tnum text-xs font-semibold text-ink">
-                      {fmt.format(value)}
-                      <span className="ml-1.5 font-normal text-muted">
-                        {fmt1.format(channelTotal === 0 ? 0 : (value / channelTotal) * 100)}%
-                      </span>
+            <div className="mt-3 flex items-center gap-5">
+              <div className="h-28 w-28 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={byChannel}
+                      dataKey="units"
+                      innerRadius={34}
+                      outerRadius={52}
+                      paddingAngle={byChannel.length > 1 ? 2 : 0}
+                      stroke="none"
+                      isAnimationActive={false}
+                    >
+                      {byChannel.map((_, i) => (
+                        <Cell key={i} fill={CHANNEL_COLORS[i % CHANNEL_COLORS.length]} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="min-w-0 flex-1 space-y-2">
+                {byChannel.map(({ channel, units: value }, i) => (
+                  <li key={channel} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        aria-hidden
+                        className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                        style={{ background: CHANNEL_COLORS[i % CHANNEL_COLORS.length] }}
+                      />
+                      <span className="truncate text-ink">{channel}</span>
                     </span>
-                  </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-bg">
-                    <div
-                      className={cn("h-full rounded-full bg-accent")}
-                      style={{ width: `${channelTotal === 0 ? 0 : (value / channelTotal) * 100}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
+                    <span className="tnum shrink-0 font-semibold text-ink">
+                      {fmt1.format(channelTotal === 0 ? 0 : (value / channelTotal) * 100)}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
 
           <section>

@@ -10,22 +10,125 @@ export const fmt1 = new Intl.NumberFormat("en-IE", {
   maximumFractionDigits: 1,
 });
 
+/**
+ * Card weights, so a view is not a stack of identical bordered boxes:
+ * - default: the standard bordered panel (a real, self-contained module)
+ * - hero:    the lead block of a view, larger and rounder, no border
+ * - flush:   a secondary/preview block, tinted and borderless so it reads as
+ *            a glance rather than another full module
+ * - bare:    spacing only, for groups that should not look boxed at all
+ */
+export type CardVariant = "default" | "hero" | "flush" | "bare";
+
+const CARD_VARIANT: Record<CardVariant, string> = {
+  default: "rounded-xl border border-border bg-surface p-4 sm:p-5",
+  hero: "rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border",
+  flush: "rounded-xl border border-border/60 bg-bg/50 p-4 sm:p-5",
+  bare: "p-0",
+};
+
 export function Card({
   children,
   className,
+  variant = "default",
 }: {
   children: React.ReactNode;
   className?: string;
+  variant?: CardVariant;
+}) {
+  return <section className={cn(CARD_VARIANT[variant], className)}>{children}</section>;
+}
+
+/** One figure. Single source for every "label / big number / sub" tile. */
+export function StatTile({
+  label,
+  value,
+  sub,
+  accent,
+  variant = "default",
+}: {
+  label: string;
+  value: React.ReactNode;
+  sub?: string;
+  accent?: string;
+  variant?: CardVariant;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-xl border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(18,36,27,0.04)] sm:p-5",
-        className,
-      )}
+    <Card variant={variant}>
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className={cn("tnum mt-2 text-2xl font-bold tracking-tight", accent ?? "text-ink")}>{value}</p>
+      {sub ? <p className="mt-1 text-xs text-muted">{sub}</p> : null}
+    </Card>
+  );
+}
+
+/**
+ * N figures in ONE card, split by hairlines. Reads as a single headline band
+ * rather than a row of identical tiles, so a view's hero looks distinct from
+ * the bordered four-card strip used elsewhere.
+ */
+export function StatBand({
+  items,
+  variant = "hero",
+}: {
+  items: { label: string; value: React.ReactNode; sub?: string; accent?: string }[];
+  variant?: CardVariant;
+}) {
+  return (
+    <Card variant={variant}>
+      <div className="grid grid-cols-2 gap-y-4 divide-border sm:flex sm:divide-x">
+        {items.map((it, i) => (
+          <div key={i} className="min-w-0 px-1 sm:flex-1 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <p className="text-xs font-medium text-muted">{it.label}</p>
+            <p className={cn("tnum mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl", it.accent ?? "text-ink")}>
+              {it.value}
+            </p>
+            {it.sub ? <p className="mt-1 truncate text-xs text-muted">{it.sub}</p> : null}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/** Tiny trend line, no axes. Lets a preview hint at a chart without repeating it. */
+export function Sparkline({
+  data,
+  height = 40,
+  color = "var(--color-accent)",
+}: {
+  data: number[];
+  height?: number;
+  color?: string;
+}) {
+  if (data.length < 2) return null;
+  const w = 140;
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const span = max - min || 1;
+  const pts = data.map((d, i) => [(i / (data.length - 1)) * w, height - ((d - min) / span) * (height - 4) - 2]);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  return (
+    <svg viewBox={`0 0 ${w} ${height}`} width="100%" height={height} preserveAspectRatio="none" className="block">
+      <path d={`${line} L${w},${height} L0,${height} Z`} fill={color} opacity={0.12} />
+      <path d={line} fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** "Open planner" preview link that switches view. */
+export function LinkButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group inline-flex items-center gap-1 text-xs font-semibold text-accent transition-colors hover:text-ink"
     >
-      {children}
-    </section>
+      {label}
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
   );
 }
 

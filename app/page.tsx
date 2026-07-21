@@ -15,11 +15,11 @@ import {
   scopedSeries,
   type Filters,
 } from "@/lib/selectors";
-import { AlertsFeed, AlertsSkeleton } from "@/components/pulse/Alerts";
 import { ChatFab, ChatPanel } from "@/components/pulse/ChatPanel";
 import { CommandPalette } from "@/components/pulse/CommandPalette";
 import { DepotBreakdown } from "@/components/pulse/DepotBreakdown";
 import { Distribution, DistributionSkeleton } from "@/components/pulse/Distribution";
+import { Overview } from "@/components/pulse/Overview";
 import { ErrorBoundary } from "@/components/pulse/ErrorBoundary";
 import { ForecastChart, ForecastSkeleton } from "@/components/pulse/ForecastChart";
 import { KpiStrip, KpiStripSkeleton } from "@/components/pulse/KpiStrip";
@@ -86,6 +86,12 @@ export default function Page() {
     return windowUnits(aggregate(own).units, filters.period);
   }, [scoped, sku, filters.period]);
 
+  // Total demand across the current selection, for the Overview sparkline.
+  const trend = useMemo(
+    () => windowUnits(aggregate(scoped).units, filters.period).units,
+    [scoped, filters.period],
+  );
+
   const visibleRows = useMemo(() => {
     const query = search.trim().toLowerCase();
     return query ? rows.filter((r) => r.name.toLowerCase().includes(query)) : rows;
@@ -116,17 +122,17 @@ export default function Page() {
 
   const scopeLabel = `${filters.market}-${filters.period}w`;
 
-  // Each view leads with a different hero row so they don't all repeat the
-  // four-KPI strip: Overview/Forecast keep it, Planner and Distribution get
-  // their own headline tiles.
-  const showKpis = view === "overview" || view === "forecast";
+  // Overview is a condensed summary (its own component); the other views own the
+  // full modules. Nothing renders a full module on more than one tab, so the app
+  // no longer repeats whole sections.
+  const isOverview = view === "overview";
+  const showKpis = view === "forecast";
   const showPlannerSummary = view === "planner";
   const showDistributionSummary = view === "distribution";
-  const showScenario = view !== "distribution";
-  const showAlerts = view === "overview";
-  const showForecast = view === "overview" || view === "forecast";
-  const showPlanner = view === "overview" || view === "planner";
-  const showDistribution = view === "overview" || view === "distribution";
+  const showScenario = view === "forecast" || view === "planner";
+  const showForecast = view === "forecast";
+  const showPlanner = view === "planner";
+  const showDistribution = view === "distribution";
 
   return (
     <div className="min-h-dvh">
@@ -173,6 +179,22 @@ export default function Page() {
 
           <ErrorBoundary>
             <div className="space-y-4">
+              {isOverview ? (
+                ready ? (
+                  <Overview
+                    kpis={kpis}
+                    alerts={alerts}
+                    rows={rows}
+                    channels={channelStats}
+                    trend={trend}
+                    onSelectView={setView}
+                    onOpenSku={openSku}
+                  />
+                ) : (
+                  <KpiStripSkeleton />
+                )
+              ) : null}
+
               {showKpis ? ready ? <KpiStrip kpis={kpis} period={filters.period} /> : <KpiStripSkeleton /> : null}
 
               {showPlannerSummary && ready ? <PlannerSummary rows={rows} /> : null}
@@ -195,8 +217,6 @@ export default function Page() {
                   }
                 />
               ) : null}
-
-              {showAlerts ? ready ? <AlertsFeed alerts={alerts} onSelect={openSku} /> : <AlertsSkeleton /> : null}
 
               {showForecast ? (
                 ready ? (
